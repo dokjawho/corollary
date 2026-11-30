@@ -1,0 +1,2 @@
+# The ML engine runs on the Python 3 standard library only (3.9+). Nothing to install.
+# GEMINI_API_KEY (optional) turns on the LLM check for community submissions, via plain HTTPS.

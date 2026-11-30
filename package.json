@@ -1,0 +1,19 @@
+{
+  "name": "corollary",
+  "version": "1.1.0",
+  "description": "The community-built, non-textbook path to mathematical intuition",
+  "scripts": {
+    "setup": "cd backend && npm install && cd ../frontend && npm install",
+    "start": "./start.sh",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:ml": "python3 ml/app.py --server --port 5001",
+    "build": "cd frontend && npm run build",
+    "test": "node scripts/verify_all.js",
+    "export-sql": "node scripts/export_sql.js",
+    "moderate": "node scripts/moderate.js"
+  },
+  "engines": { "node": ">=22.5.0" },
+  "author": "Corollary Community",
+  "license": "MIT"
+}

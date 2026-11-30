@@ -1,0 +1,12 @@
+# Render "Blueprint": lets you deploy by clicking New > Blueprint and pasting one value.
+services:
+  - type: web
+    name: corollary
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL      # you paste the Supabase "Session pooler" string when Render asks
+        sync: false
+      - key: JWT_SECRET        # Render generates a random one for you
+        generateValue: true
