@@ -93,10 +93,9 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
   if (items.length === 0) {
     return (
       <div className="container" style={{ textAlign: 'center', paddingTop: '5rem', maxWidth: '520px' }}>
-        <Compass size={40} style={{ color: 'var(--accent-primary)', margin: '0 auto 1rem' }} />
-        <h2 style={{ fontSize: '1.6rem', fontWeight: '700', marginBottom: '0.5rem' }}>No roadmap yet</h2>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Answer the 6 quick sliders and we will build your path.</p>
-        <button className="btn btn-primary" onClick={onBackToQuiz}>Take the quiz</button>
+        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.5rem' }}>No roadmap yet</h2>
+        <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Answer the 6 sliders and you get a path.</p>
+        <button className="btn btn-primary" onClick={onBackToQuiz}>take the quiz</button>
       </div>
     );
   }
@@ -112,7 +111,7 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
           style={{ gap: '0.4rem' }}
         >
           <ArrowLeft size={14} />
-          Retune Preferences in Quiz
+          retake quiz
         </button>
 
         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -123,7 +122,7 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
             title="Download Study Plan as Markdown"
           >
             <Download size={14} />
-            <span>Export Markdown</span>
+            <span>export .md</span>
           </button>
         </div>
       </div>
@@ -137,12 +136,12 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
       />
 
       {roadmap?.personalized === false && (
-        <div style={{ background: 'rgba(245, 158, 11, 0.12)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '10px', padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: '#fbbf24' }}>
+        <div style={{ background: 'transparent', border: '1px solid var(--accent-amber)', borderRadius: '4px', padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--accent-amber)' }}>
           The recommendation engine was offline, so this is the default order, not tuned to your answers. Retake the quiz to try again.
         </div>
       )}
       {syncError && (
-        <div style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '10px', padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: '#f87171' }}>
+        <div style={{ background: 'transparent', border: '1px solid var(--accent-rose)', borderRadius: '4px', padding: '0.75rem 1rem', marginBottom: '1.5rem', fontSize: '0.85rem', color: 'var(--accent-rose)' }}>
           {syncError}
         </div>
       )}
@@ -150,24 +149,20 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
       {/* Roadmap Header & Progress Card */}
       <div className="card" style={{
         marginBottom: '2rem',
-        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.6) 100%)',
+        background: 'var(--bg-surface)',
         borderColor: 'var(--border-light)',
-        padding: '2rem'
+        padding: '1.5rem'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              <span className="badge badge-simulation">Linear Algebra</span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)' }}>
-                Prerequisite order
-              </span>
-            </div>
-            <h1 style={{ fontSize: '2.2rem', fontWeight: '800', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-              Your Tailored Mathematical Pathway
+            <p className="mono" style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', marginBottom: '0.5rem' }}>
+              linear algebra / prerequisite order
+            </p>
+            <h1 style={{ fontSize: '1.6rem', marginBottom: '0.5rem' }}>
+              Your roadmap
             </h1>
-            <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', maxWidth: '680px', lineHeight: '1.6' }}>
-              Structured sequentially from geometric foundations to singular value decomposition and open conjectures.
-              Master each milestone to unlock the next level of mathematical intuition.
+            <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', maxWidth: '640px', lineHeight: '1.6' }}>
+              Chapters run from foundations to SVD and beyond. Within each topic the resources are picked to match your quiz answers.
             </p>
           </div>
 
@@ -175,30 +170,30 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
           <div style={{
             background: 'var(--bg-primary)',
             border: '1px solid var(--border)',
-            borderRadius: '12px',
+            borderRadius: '4px',
             padding: '1.25rem 1.5rem',
             minWidth: '220px',
             textAlign: 'center'
           }}>
             <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: 'var(--font-mono)' }}>
-              Mastery Progress
+              progress
             </span>
-            <div style={{ fontSize: '2.4rem', fontWeight: '800', color: percentComplete === 100 ? 'var(--accent-emerald)' : 'var(--accent-cyan)', margin: '0.2rem 0' }}>
+            <div style={{ fontSize: '2rem', fontWeight: '600', fontFamily: 'var(--font-mono)', color: 'var(--accent-primary)', margin: '0.2rem 0' }}>
               {percentComplete}%
             </div>
-            <div style={{ width: '100%', height: '6px', background: '#1e293b', borderRadius: '9999px', overflow: 'hidden', marginBottom: '0.5rem' }}>
+            <div style={{ width: '100%', height: '6px', background: 'var(--border)', borderRadius: '0', overflow: 'hidden', marginBottom: '0.5rem' }}>
               <div 
                 style={{ 
                   width: `${percentComplete}%`, 
                   height: '100%', 
-                  background: 'linear-gradient(90deg, #6366f1, #06b6d4)', 
-                  borderRadius: '9999px',
+                  background: 'var(--accent-primary)', 
+                  borderRadius: '0',
                   transition: 'width 0.3s ease'
                 }} 
               />
             </div>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {completedItems} of {totalItems} items completed
+              {completedItems} of {totalItems} done
             </span>
           </div>
         </div>
@@ -206,19 +201,20 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
         {/* Filter Chips Bar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1.75rem', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', display: 'flex', alignItems: 'center', gap: '0.3rem', marginRight: '0.5rem' }}>
-            <Filter size={13} /> Filter:
+            <Filter size={13} /> filter
           </span>
 
           {[
-            { id: 'all', label: 'All Media' },
-            { id: 'simulation', label: '🕹️ Interactive Sims' },
-            { id: 'video', label: '🎬 Videos' },
-            { id: 'lecture', label: '🎓 Lectures' },
-            { id: 'article', label: '📄 Articles' },
-            { id: 'paper', label: '📑 Seminal Papers' },
-            { id: 'book', label: '📚 Books' },
-            { id: 'game', label: '🧩 Games' },
-            { id: 'unsolved_problem', label: '🌌 Open Problems' },
+            { id: 'all', label: 'all' },
+            { id: 'simulation', label: 'simulations' },
+            { id: 'video', label: 'videos' },
+            { id: 'lecture', label: 'lectures' },
+            { id: 'article', label: 'articles' },
+            { id: 'paper', label: 'papers' },
+            { id: 'book', label: 'books' },
+            { id: 'problem_set', label: 'problem sets' },
+            { id: 'game', label: 'games' },
+            { id: 'unsolved_problem', label: 'open problems' },
           ].map((typeTab) => (
             <button
               key={typeTab.id}
@@ -226,13 +222,12 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
               style={{
                 fontSize: '0.75rem',
                 padding: '0.35rem 0.75rem',
-                borderRadius: '8px',
-                fontWeight: '600',
-                background: selectedTypeFilter === typeTab.id ? 'var(--accent-primary)' : 'rgba(255, 255, 255, 0.05)',
-                color: selectedTypeFilter === typeTab.id ? '#fff' : 'var(--text-muted)',
+                borderRadius: '4px',
+                fontFamily: 'var(--font-mono)',
+                background: 'transparent',
+                color: selectedTypeFilter === typeTab.id ? 'var(--accent-primary)' : 'var(--text-muted)',
                 border: '1px solid',
-                borderColor: selectedTypeFilter === typeTab.id ? 'var(--accent-primary)' : 'transparent',
-                transition: 'all 0.2s'
+                borderColor: selectedTypeFilter === typeTab.id ? 'var(--accent-primary)' : 'var(--border)',
               }}
             >
               {typeTab.label}
@@ -242,7 +237,7 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
       </div>
 
       {/* Chapters & Milestones List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {curriculum.map((chapter, chIdx) => {
           const chResources = itemsByChapter[chapter.chapter_id] || [];
 
@@ -252,36 +247,19 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
               style={{
                 background: 'var(--bg-card)',
                 border: '1px solid var(--border)',
-                borderRadius: '16px',
-                padding: '1.75rem',
+                borderRadius: '4px',
+                padding: '1.25rem',
                 position: 'relative'
               }}
             >
               {/* Chapter Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                  <div style={{
-                    width: '38px',
-                    height: '38px',
-                    borderRadius: '10px',
-                    background: 'rgba(99, 102, 241, 0.15)',
-                    border: '1px solid rgba(99, 102, 241, 0.3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: '800',
-                    fontSize: '1rem',
-                    color: 'var(--accent-cyan)',
-                    flexShrink: 0,
-                    fontFamily: 'var(--font-mono)'
-                  }}>
-                    {chIdx + 1}
-                  </div>
                   <div>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', textTransform: 'uppercase', fontWeight: '800', letterSpacing: '0.06em', fontFamily: 'var(--font-mono)' }}>
-                      Milestone {chIdx + 1} of {curriculum.length}
+                    <span style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}>
+                      {Number(chapter.sort_order) === 0 ? 'start' : `ch ${String(chIdx + 1 - curriculum.filter((c) => Number(c.sort_order) === 0).length).padStart(2, '0')}`}
                     </span>
-                    <h3 style={{ fontSize: '1.35rem', fontWeight: '800', marginTop: '0.15rem' }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: '600', marginTop: '0.1rem' }}>
                       {chapter.name}
                     </h3>
                   </div>
@@ -292,11 +270,11 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
                   color: 'var(--text-dim)',
                   background: 'var(--bg-primary)',
                   padding: '0.25rem 0.6rem',
-                  borderRadius: '6px',
+                  borderRadius: '3px',
                   border: '1px solid var(--border)',
                   fontFamily: 'var(--font-mono)'
                 }}>
-                  {chResources.length} curated resource{chResources.length !== 1 ? 's' : ''}
+                  {chResources.length} resource{chResources.length !== 1 ? 's' : ''}
                 </span>
               </div>
 
@@ -304,13 +282,13 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
               {chapter.subtopics && chapter.subtopics.length > 0 && (
                 <div style={{
                   background: 'var(--bg-primary)',
-                  borderRadius: '10px',
+                  borderRadius: '4px',
                   padding: '0.85rem 1.25rem',
                   marginBottom: '1.5rem',
-                  border: '1px solid rgba(255, 255, 255, 0.05)'
+                  border: '1px solid var(--border)'
                 }}>
                   <span style={{ fontSize: '0.72rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '0.4rem', fontFamily: 'var(--font-mono)' }}>
-                    Pedagogical Subtopics:
+                    topics
                   </span>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                     {chapter.subtopics.map((sub) => (
@@ -319,14 +297,14 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
                         title={sub.description}
                         style={{
                           fontSize: '0.78rem',
-                          background: 'rgba(255, 255, 255, 0.04)',
+                          background: 'transparent',
                           color: 'var(--text-muted)',
                           padding: '0.2rem 0.55rem',
-                          borderRadius: '6px',
+                          borderRadius: '3px',
                           border: '1px solid var(--border)'
                         }}
                       >
-                        • {sub.name}
+                        {sub.name}
                       </span>
                     ))}
                   </div>
@@ -338,7 +316,7 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
                 <div style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                  gap: '1.25rem'
+                  gap: '1rem'
                 }}>
                   {chResources.map((item) => (
                     <ResourceCard
@@ -351,14 +329,14 @@ export default function RoadmapPage({ roadmap, onBackToQuiz, onNavigateToSubmit 
               ) : (
                 <div style={{
                   border: '1px dashed var(--border)',
-                  borderRadius: '12px',
+                  borderRadius: '4px',
                   padding: '1.75rem',
                   textAlign: 'center',
-                  background: 'rgba(15, 23, 42, 0.4)'
+                  background: 'transparent'
                 }}>
                   <BookOpen size={24} style={{ color: 'var(--text-dim)', margin: '0 auto 0.5rem' }} />
                   <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', margin: 0 }}>
-                    No resources matching current filter for this milestone.
+                    Nothing in this chapter for the current filter.
                   </p>
                 </div>
               )}

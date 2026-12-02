@@ -13,6 +13,12 @@ const TYPE_ICONS = {
   unsolved_problem: HelpCircle,
 };
 
+const formatMinutes = (m) => {
+  const n = Number(m);
+  if (n >= 120) return `~${Math.round(n / 60)}h`;
+  return `~${n}m`;
+};
+
 export default function ResourceCard({ item, onStatusChange }) {
   const Icon = TYPE_ICONS[item.resource_type || item.type] || BookOpen;
   const isCompleted = item.status === 'completed';
@@ -34,8 +40,9 @@ export default function ResourceCard({ item, onStatusChange }) {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '1.25rem',
-        background: isCompleted ? 'rgba(16, 185, 129, 0.04)' : 'var(--bg-card)',
-        borderColor: isCompleted ? 'rgba(16, 185, 129, 0.3)' : 'var(--border)',
+        background: 'var(--bg-card)',
+        borderColor: isCompleted ? 'var(--accent-primary)' : 'var(--border)',
+        opacity: isCompleted ? 0.7 : 1,
         position: 'relative'
       }}
     >
@@ -51,14 +58,14 @@ export default function ResourceCard({ item, onStatusChange }) {
             {item.minutes && (
               <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                 <Clock size={12} />
-                ~{item.minutes}m
+                {formatMinutes(item.minutes)}
               </span>
             )}
 
             {item.difficulty && (
-              <span title={`Difficulty: ${item.difficulty}/5`} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+              <span title={`Difficulty ${item.difficulty} of 5`} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
                 <Award size={12} />
-                Diff: {item.difficulty}/5
+                L{item.difficulty}
               </span>
             )}
           </div>
@@ -66,7 +73,7 @@ export default function ResourceCard({ item, onStatusChange }) {
 
         {/* Title */}
         <h4 style={{ 
-          fontSize: '1.05rem', 
+          fontSize: '0.95rem', 
           fontWeight: '600', 
           lineHeight: '1.4', 
           marginBottom: '0.4rem',
@@ -79,7 +86,7 @@ export default function ResourceCard({ item, onStatusChange }) {
         {/* Source name */}
         {item.source_name && (
           <p style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginBottom: '0.5rem' }}>
-            By <strong style={{ color: 'var(--text-muted)' }}>{item.source_name}</strong>
+            <span style={{ color: 'var(--text-muted)' }}>{item.source_name}</span>
           </p>
         )}
 
@@ -101,13 +108,13 @@ export default function ResourceCard({ item, onStatusChange }) {
             alignItems: 'center',
             gap: '0.4rem',
             background: 'transparent',
-            color: isCompleted ? 'var(--accent-emerald)' : 'var(--text-muted)',
+            color: isCompleted ? 'var(--accent-primary)' : 'var(--text-muted)',
             fontSize: '0.825rem',
             fontWeight: '500'
           }}
         >
           {isCompleted ? <CheckCircle size={16} /> : <Circle size={16} />}
-          <span>{isCompleted ? 'Completed' : 'Mark as Done'}</span>
+          <span>{isCompleted ? 'done' : 'mark done'}</span>
         </button>
 
         {/* Open Resource Link */}
@@ -118,7 +125,7 @@ export default function ResourceCard({ item, onStatusChange }) {
           className="btn btn-sm btn-outline"
           style={{ padding: '0.35rem 0.75rem', gap: '0.35rem' }}
         >
-          <span>Open Resource</span>
+          <span>open</span>
           <ExternalLink size={13} />
         </a>
       </div>

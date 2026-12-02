@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import AuthModal from './components/AuthModal';
-import MatrixPlayground from './components/MatrixPlayground';
 import HomePage from './pages/HomePage';
 import QuizPage from './pages/QuizPage';
 import RoadmapPage from './pages/RoadmapPage';
@@ -11,7 +10,6 @@ import MyRoadmapsPage from './pages/MyRoadmapsPage';
 export default function App() {
   const [activePage, setActivePage] = useState('home');
   const [currentRoadmap, setCurrentRoadmap] = useState(null);
-  const [isPlaygroundModalOpen, setIsPlaygroundModalOpen] = useState(false);
 
   const handleRoadmapGenerated = (roadmapData) => {
     setCurrentRoadmap(roadmapData);
@@ -28,15 +26,11 @@ export default function App() {
       <Navbar 
         activePage={activePage} 
         setActivePage={setActivePage}
-        onOpenPlayground={() => setIsPlaygroundModalOpen(true)}
       />
 
       <main style={{ flex: 1 }}>
         {activePage === 'home' && (
-          <HomePage 
-            setActivePage={setActivePage}
-            onOpenPlayground={() => setIsPlaygroundModalOpen(true)}
-          />
+          <HomePage setActivePage={setActivePage} />
         )}
 
         {activePage === 'quiz' && (
@@ -67,32 +61,19 @@ export default function App() {
 
       <footer style={{
         borderTop: '1px solid var(--border)',
-        padding: '2.5rem 0',
+        padding: '1.5rem 0',
         marginTop: 'auto',
-        background: 'rgba(9, 13, 22, 0.98)',
         textAlign: 'center'
       }}>
         <div className="container">
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>
-            ∴ <strong>Corollary</strong> · Non-textbook mathematical roadmaps, built by the community. Open source (MIT).
+          <p className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-dim)', margin: 0 }}>
+            corollary · built by the community · open source (MIT)
           </p>
         </div>
       </footer>
 
       {/* Auth Modal for Login & Sign Up */}
       <AuthModal />
-
-      {/* Matrix Playground Modal */}
-      {isPlaygroundModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsPlaygroundModalOpen(false)}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '920px' }}>
-            <MatrixPlayground 
-              isModal={true}
-              onClose={() => setIsPlaygroundModalOpen(false)}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

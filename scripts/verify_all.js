@@ -40,6 +40,8 @@ const fakeGemini = http.createServer((req, res) => {
 });
 
 const db = require('../backend/src/config/db');
+const seed = require('../backend/src/config/seedData');
+const { normalizeUrl } = require('../backend/src/config/normalizeUrl');
 const app = require('../backend/src/app');
 const server = http.createServer(app);
 const base = `http://localhost:${TEST_PORT}/api`;
@@ -79,10 +81,21 @@ async function main() {
 
   console.log('1. Database and seed');
   const count = async (t) => Number((await db.query(`SELECT COUNT(*) AS n FROM ${t}`)).rows[0].n);
-  assert((await count('CHAPTER')) === 10, '10 chapters');
-  assert((await count('SUBTOPIC')) === 28, '28 subtopics');
-  assert((await count('RESOURCE')) >= 60, 'at least 60 resources');
+  assert((await count('CHAPTER')) === 12, '12 chapters (10 topic chapters + Start Here + Applications)');
+  assert((await count('SUBTOPIC')) === 35, '35 subtopics');
+  assert((await count('RESOURCE')) >= 80, 'at least 80 resources');
   assert((await count('QUIZ_QUESTION')) === 6, '6 quiz questions');
+  const allRes = (await db.query('SELECT resource_id, url, type, difficulty FROM RESOURCE')).rows;
+  const keys = allRes.map((r) => normalizeUrl(r.url));
+  assert(new Set(keys).size === keys.length, 'no page is in the catalog twice (compared after normalizing www, slashes, arXiv versions)');
+  const dupSeed = new Set(seed.RESOURCES.map((r) => normalizeUrl(r.url)));
+  assert(dupSeed.size === seed.RESOURCES.length, 'seedData.js itself has no duplicate links');
+  assert(allRes.every((r) => ['video', 'lecture', 'article', 'paper', 'book', 'problem_set', 'simulation', 'game', 'unsolved_problem'].includes(r.type) && r.difficulty >= 1 && r.difficulty <= 5), 'every resource has an allowed type and difficulty 1..5');
+  assert(seed.RETIRED_URLS.every((u) => !keys.includes(normalizeUrl(u))), 'retired (wrong or invented) links are gone');
+  const emptyTopics = (await db.query('SELECT s.name FROM SUBTOPIC s WHERE NOT EXISTS (SELECT 1 FROM SUBTOPIC_RESOURCE sr WHERE sr.subtopic_id = s.subtopic_id)')).rows;
+  assert(emptyTopics.length === 0, 'every subtopic has at least one resource');
+  const guide = ['https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/', 'https://linear.axler.net/', 'https://hefferon.net/linearalgebra/', 'https://ee263.stanford.edu/', 'https://mml-book.github.io/', 'https://textbooks.math.gatech.edu/ila/', 'https://linear.ups.edu/', 'https://www.ulaff.net/', 'https://arxiv.org/abs/0909.4061', 'https://arxiv.org/abs/1609.02907', 'https://arxiv.org/abs/quant-ph/9605043', 'https://doi.org/10.1007/BF02288367'].map(normalizeUrl);
+  assert(guide.every((g) => keys.includes(g)), 'resources from the professor guide are in the table');
   const health = (await call('GET', '/health')).json;
   assert(health.status === 'online', 'health endpoint reports online and reaches the database');
   const q = (await call('GET', '/quiz/questions')).json.questions;
@@ -112,7 +125,11 @@ async function main() {
   assert((await count('ROADMAP')) === before, 'no ROADMAP row was written for the guest');
   assert(guest.json.personalized === true, 'ML engine ran (not the plain-order fallback)');
   assert(new Set(guest.json.items.map((i) => i.resource_id)).size === guest.json.items.length, 'no resource appears twice');
-  assert(guest.json.items[0].chapter_id === 1, 'starts at chapter 1');
+  const chapterOrder = (await db.query('SELECT chapter_id, sort_order FROM CHAPTER')).rows;
+  const sortOf = Object.fromEntries(chapterOrder.map((c) => [c.chapter_id, Number(c.sort_order)]));
+  const sorts = guest.json.items.map((i) => sortOf[i.chapter_id]);
+  assert(sorts.every((v, n) => n === 0 || v >= sorts[n - 1]), 'items follow chapter order');
+  assert(guest.json.items[0].chapter_id === 11 && guest.json.items.some((i) => i.chapter_id === 1), 'starts with the Start Here chapter, then chapter 1');
 
   console.log('\n4. Quiz input is validated');
   const bad = async (answers) => (await call('POST', '/roadmap/generate', { body: { answers } })).status;
@@ -134,6 +151,27 @@ async function main() {
   assert((await order(NEUTRAL)) === neutral, 'same answers give the same roadmap');
   const calcSkip = (await call('POST', '/roadmap/generate', { body: { answers: { ...NEUTRAL, 3: 1 } } })).json.items;
   assert(!calcSkip.some((i) => /calculus/i.test(i.subtopic_name)), 'calculus slider at 1 skips the calculus subtopic');
+  const statsSkip = (await call('POST', '/roadmap/generate', { body: { answers: { ...NEUTRAL, 4: 1 } } })).json.items;
+  assert(!statsSkip.some((i) => /statistics|machine learning/i.test(i.subtopic_name)), 'statistics slider at 1 skips statistics and machine learning subtopics');
+
+  // Different people should get different kinds of material, not just a different order.
+  const gen = async (a) => (await call('POST', '/roadmap/generate', { body: { answers: a } })).json.items;
+  const share = (items, types) => items.filter((i) => types.includes(i.resource_type)).length / items.length;
+  const visual = await gen({ 1: 1, 2: 3, 3: 5, 4: 5, 5: 10, 6: 5 });
+  const formal = await gen({ 1: 10, 2: 10, 3: 5, 4: 5, 5: 1, 6: 5 });
+  assert(share(visual, ['simulation', 'video', 'game']) > share(formal, ['simulation', 'video', 'game']), 'visual/interactive learner gets more simulations, videos and games than a formal learner');
+  assert(share(formal, ['paper', 'book', 'lecture']) > share(visual, ['paper', 'book', 'lecture']), 'formal learner gets more papers, books and lectures');
+  const avgDiff = (items) => items.reduce((n, i) => n + Number(i.difficulty), 0) / items.length;
+  assert(avgDiff(formal) > avgDiff(visual), 'formal learner gets harder material on average');
+  const coder = await gen({ 1: 5, 2: 1, 3: 5, 4: 10, 5: 5, 6: 5 });
+  assert(coder.some((i) => /fast\.ai/i.test(i.resource_title)), 'hands-on coder gets the fast.ai course in Start Here');
+  assert(formal.some((i) => /Done Right|Hefferon|18\.06SC/i.test(i.resource_title)), 'formal learner gets a proof-based book or the MIT course in Start Here');
+  assert(coder.some((i) => /machine learning|recommender/i.test(i.subtopic_name)) && formal.length > 0, 'data-minded learner gets the machine learning applications');
+  const startHere = (items) => items.filter((i) => i.chapter_id === 11).length;
+  assert(startHere(visual) === 6, 'Start Here shows 3 courses and 3 textbooks');
+  const srcCount = {};
+  visual.forEach((i) => { srcCount[i.source_name] = (srcCount[i.source_name] || 0) + 1; });
+  assert(Math.max(...Object.values(srcCount)) <= 12, 'no single source takes over the roadmap');
 
   console.log('\n6. Saved roadmaps and ownership');
   const mine = await call('POST', '/roadmap/generate', { token: alice.token, body: { answers: NEUTRAL } });
@@ -196,6 +234,9 @@ async function main() {
   await submit(dave.token, { title: 'APPROVE-ME HACKED TITLE', url: existing.url });
   const afterTitle = (await db.query('SELECT title FROM RESOURCE WHERE resource_id = $1', [existing.resource_id])).rows[0].title;
   assert(afterTitle === existing.title, 'resubmitting an existing URL cannot rename the existing resource');
+  const beforeDup = await count('RESOURCE');
+  const dup = await submit(dave.token, { title: 'APPROVE-ME same course, other spelling', url: 'https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011', type: 'lecture' });
+  assert(dup.json.status === 'approved' && (await count('RESOURCE')) === beforeDup, 'a link that differs only by a trailing slash does not create a second resource');
   const mineSubs = (await call('GET', '/submissions/my', { token: dave.token })).json.submissions;
   assert(mineSubs.length >= 5 && mineSubs.every((s) => s.llm_reason !== undefined), 'authors can see verdicts and reasons');
   const pub = (await call('GET', '/submissions')).json.submissions;
@@ -207,7 +248,37 @@ async function main() {
   for (let i = 0; i < 11; i++) last = await submit(erin.token, { title: `Limit test ${i}`, url: `https://example.org/limit-${Date.now()}-${i}`, type: 'article' });
   assert(last.status === 429, 'the 11th submission within an hour is refused');
 
-  console.log('\n10. Frontend bundle');
+  console.log('\n10. Catalog sync upgrades an older database');
+  const noChange = await db.syncCatalog();
+  assert(noChange.added === 0 && noChange.removed === 0 && noChange.merged === 0, 'syncing an up-to-date database changes nothing');
+  // Rebuild what an old live database looked like: a repaired link under its old URL, a retired link
+  // with a saved roadmap on it, a missing catalog resource, and a duplicate spelling of one link.
+  const [oldUrl, newUrl] = Object.entries(seed.RENAMED_URLS)[0];
+  await db.query('UPDATE RESOURCE SET url = $1 WHERE url = $2', [oldUrl, newUrl]);
+  const retired = seed.RETIRED_URLS[0];
+  const retiredRow = await db.query("INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty) VALUES ('Old broken link', $1, 'article', '', 'x', 5, 1) RETURNING resource_id", [retired]);
+  const retiredId = retiredRow.rows[0].resource_id;
+  const frank = await newUser('frank');
+  const frankRoadmap = (await call('POST', '/roadmap/generate', { token: frank.token, body: { answers: NEUTRAL } })).json.roadmap_id;
+  await db.query("INSERT INTO ROADMAP_ITEM (roadmap_id, resource_id, sort_order, status) VALUES ($1, $2, 999, 'todo')", [frankRoadmap, retiredId]);
+  const missing = seed.RESOURCES[seed.RESOURCES.length - 1];
+  await db.query('DELETE FROM SUBTOPIC_RESOURCE WHERE resource_id = (SELECT resource_id FROM RESOURCE WHERE url = $1)', [missing.url]);
+  await db.query('DELETE FROM ROADMAP_ITEM WHERE resource_id = (SELECT resource_id FROM RESOURCE WHERE url = $1)', [missing.url]);
+  await db.query('DELETE FROM RESOURCE WHERE url = $1', [missing.url]);
+  const mirror = seed.RESOURCES.find((r) => r.url.startsWith('https://') && !r.url.includes('?') && !r.url.includes('//www.'));
+  await db.query("INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty) VALUES ('Copy of one link', $1, 'video', '', 'x', 5, 1)", ['http://www.' + mirror.url.slice('https://'.length).replace(/\/$/, '') + '/']);
+  const sync = await db.syncCatalog();
+  assert(sync.added >= 1 && sync.removed >= 1 && sync.merged >= 1, `sync reports its work (${sync.added} added, ${sync.removed} removed, ${sync.merged} merged)`);
+  const after = (await db.query('SELECT url FROM RESOURCE')).rows.map((r) => normalizeUrl(r.url));
+  assert(after.includes(normalizeUrl(newUrl)) && !after.includes(normalizeUrl(oldUrl)), 'a repaired link was updated in place');
+  assert(!after.includes(normalizeUrl(retired)), 'a retired link was deleted');
+  assert((await db.query('SELECT 1 FROM ROADMAP_ITEM WHERE roadmap_id = $1 AND resource_id = $2', [frankRoadmap, retiredId])).rows.length === 0, 'a saved roadmap loses a retired item without breaking');
+  assert((await call('GET', `/roadmap/${frankRoadmap}`, { token: frank.token })).status === 200, 'the saved roadmap still opens');
+  assert(after.includes(normalizeUrl(missing.url)), 'a missing catalog resource was added back');
+  assert(new Set(after).size === after.length, 'duplicates were merged into one row');
+  assert((await db.syncCatalog()).added === 0, 'a second sync is a no-op');
+
+  console.log('\n11. Frontend bundle');
   const dist = path.resolve(__dirname, '../frontend/dist/index.html');
   if (fs.existsSync(dist)) {
     const html = await fetch(`http://localhost:${TEST_PORT}/`).then((r) => r.text());

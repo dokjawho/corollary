@@ -4,6 +4,7 @@ services:
     name: corollary
     runtime: docker
     plan: free
+    region: singapore
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL      # you paste the Supabase "Session pooler" string when Render asks

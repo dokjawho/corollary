@@ -17,7 +17,7 @@ function DeviceRoadmapCard({ roadmap, onOpen }) {
             <Laptop size={12} /> Only on this device
           </span>
         </div>
-        <h3 style={{ fontSize: '1.15rem', fontWeight: '700', marginBottom: '0.25rem' }}>Your current roadmap</h3>
+        <h3 style={{ fontSize: '1.15rem', fontWeight: '600', marginBottom: '0.25rem' }}>Your current roadmap</h3>
         <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', margin: 0 }}>{total} resources • {done} completed</p>
       </div>
       <button className="btn btn-sm btn-primary" onClick={() => onOpen(roadmap)} style={{ gap: '0.35rem' }}>
@@ -59,7 +59,7 @@ export default function MyRoadmapsPage({ onOpenRoadmap, setActivePage }) {
           </div>
         )}
         <Bookmark size={40} style={{ color: 'var(--accent-primary)', margin: '0 auto 1rem' }} />
-        <h2 style={{ fontSize: '1.6rem', fontWeight: '700', marginBottom: '0.5rem' }}>
+        <h2 style={{ fontSize: '1.6rem', fontWeight: '600', marginBottom: '0.5rem' }}>
           Your Saved Roadmaps
         </h2>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
@@ -95,14 +95,14 @@ export default function MyRoadmapsPage({ onOpenRoadmap, setActivePage }) {
   return (
     <div className="container" style={{ maxWidth: '820px', paddingTop: '2.5rem', paddingBottom: '5rem' }}>
       <div style={{ marginBottom: '2rem' }}>
-        <span style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          User Profile
-        </span>
-        <h1 style={{ fontSize: '2.2rem', fontWeight: '800', letterSpacing: '-0.02em', marginTop: '0.2rem' }}>
-          Saved Mathematical Paths
+        <p className="mono" style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', marginBottom: '0.5rem' }}>
+          $ corollary list
+        </p>
+        <h1 style={{ fontSize: '1.6rem', marginBottom: '0.25rem' }}>
+          My paths
         </h1>
         <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)' }}>
-          Review and continue your personalized study paths.
+          Your saved roadmaps.
         </p>
       </div>
 
@@ -110,15 +110,14 @@ export default function MyRoadmapsPage({ onOpenRoadmap, setActivePage }) {
 
       {roadmaps.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-          <Sparkles size={36} style={{ color: 'var(--text-dim)', margin: '0 auto 1rem' }} />
-          <h3 style={{ fontSize: '1.2rem', fontWeight: '700', marginBottom: '0.5rem' }}>
-            No Saved Roadmaps Yet
+          <h3 style={{ fontSize: '1.2rem', fontWeight: '600', marginBottom: '0.5rem' }}>
+            Nothing saved yet
           </h3>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '420px', margin: '0 auto 1.5rem' }}>
-            Take the quick 6-question preference quiz to generate your first custom Linear Algebra roadmap.
+            Take the quiz to generate your first roadmap.
           </p>
           <button className="btn btn-primary" onClick={() => setActivePage('quiz')}>
-            Generate My First Roadmap
+            take the quiz
           </button>
         </div>
       ) : (
@@ -153,7 +152,7 @@ export default function MyRoadmapsPage({ onOpenRoadmap, setActivePage }) {
                       <Calendar size={12} /> {created}
                     </span>
                   </div>
-                  <h3 style={{ fontSize: '1.15rem', fontWeight: '700', marginBottom: '0.25rem' }}>
+                  <h3 style={{ fontSize: '1.15rem', fontWeight: '600', marginBottom: '0.25rem' }}>
                     Roadmap #{rm.roadmap_id}
                   </h3>
                   <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)', margin: 0 }}>
@@ -164,13 +163,13 @@ export default function MyRoadmapsPage({ onOpenRoadmap, setActivePage }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
                   {/* Progress bar */}
                   <div style={{ width: '120px' }}>
-                    <div style={{ width: '100%', height: '6px', background: '#1e293b', borderRadius: '9999px', overflow: 'hidden' }}>
+                    <div style={{ width: '100%', height: '6px', background: 'var(--border)', borderRadius: '0', overflow: 'hidden' }}>
                       <div
                         style={{
                           width: `${percent}%`,
                           height: '100%',
-                          background: 'linear-gradient(90deg, #6366f1, #06b6d4)',
-                          borderRadius: '9999px',
+                          background: 'var(--accent-primary)',
+                          borderRadius: '3px',
                         }}
                       />
                     </div>

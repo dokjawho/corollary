@@ -3,6 +3,7 @@ const db = require('../config/db');
 const { requireAuth } = require('../middleware/auth');
 const rateLimit = require('../middleware/rateLimit');
 const { validateSubmission } = require('../services/mlService');
+const { normalizeUrl } = require('../config/normalizeUrl');
 
 const router = express.Router();
 
@@ -67,15 +68,22 @@ router.post('/', requireAuth, ipLimiter, async (req, res) => {
     await db.transaction(async (c) => {
       let resourceId = null;
       if (status === 'approved') {
-        // If the URL already exists we only reuse it. We never overwrite an existing resource.
-        const ins = await c.query(
-          `INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
-           RETURNING resource_id`,
-          [title, url, type, note, sourceName, minutes, difficulty]
-        );
-        resourceId = ins.rows[0].resource_id;
+        // If the page is already in the catalog (even spelled differently: www, trailing slash, http)
+        // we reuse that row. We never overwrite an existing resource or add a second copy.
+        const wanted = normalizeUrl(url);
+        const all = await c.query('SELECT resource_id, url FROM RESOURCE ORDER BY resource_id ASC');
+        const found = all.rows.find((row) => normalizeUrl(row.url) === wanted);
+        if (found) {
+          resourceId = found.resource_id;
+        } else {
+          const ins = await c.query(
+            `INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING resource_id`,
+            [title, url, type, note, sourceName, minutes, difficulty]
+          );
+          resourceId = ins.rows[0].resource_id;
+        }
         if (subtopicId) {
           await c.query('INSERT INTO SUBTOPIC_RESOURCE (subtopic_id, resource_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [subtopicId, resourceId]);
         }

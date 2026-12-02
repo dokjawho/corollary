@@ -46,48 +46,18 @@ export default function AuthModal() {
 
         {/* Modal Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <div style={{
-            width: '46px',
-            height: '46px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 'bold',
-            fontSize: '1.5rem',
-            color: '#fff',
-            marginBottom: '0.75rem',
-            boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)'
-          }}>
-            ∴
-          </div>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: '800', letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
-            {authModalMode === 'login' ? 'Authenticate' : 'Initialize Account'}
+          <h2 style={{ fontSize: '1.15rem', marginBottom: '0.25rem' }}>
+            {authModalMode === 'login' ? 'Log in' : 'Create account'}
           </h2>
           <p style={{ fontSize: '0.825rem', color: 'var(--text-muted)' }}>
             {authModalMode === 'login' 
-              ? 'Access your personal roadmap, progress tracking, and contributions' 
-              : 'Create a profile to save custom linear algebra paths and submit resources'}
+              ? 'Open your saved roadmap and progress.' 
+              : 'Save your roadmap and submit resources.'}
           </p>
 
-          {/* Nerdy Security Pill */}
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            background: 'rgba(16, 185, 129, 0.08)',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            borderRadius: '9999px',
-            padding: '0.2rem 0.65rem',
-            fontSize: '0.7rem',
-            color: '#34d399',
-            fontFamily: 'var(--font-mono)',
-            marginTop: '0.75rem'
-          }}>
-            <ShieldCheck size={12} />
-            <span>Passwords are salted and hashed on the server. Never stored.</span>
-          </div>
+          <p className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-dim)', marginTop: '0.6rem' }}>
+            Passwords are salted and hashed on the server.
+          </p>
         </div>
 
         {/* Tab Toggle */}
@@ -95,7 +65,7 @@ export default function AuthModal() {
           display: 'flex',
           background: 'var(--bg-primary)',
           padding: '0.25rem',
-          borderRadius: '10px',
+          borderRadius: '4px',
           marginBottom: '1.25rem',
           border: '1px solid var(--border)'
         }}>
@@ -105,7 +75,7 @@ export default function AuthModal() {
             style={{
               flex: 1,
               padding: '0.45rem',
-              borderRadius: '8px',
+              borderRadius: '4px',
               fontSize: '0.85rem',
               fontWeight: '600',
               background: authModalMode === 'login' ? 'var(--bg-card)' : 'transparent',
@@ -113,7 +83,7 @@ export default function AuthModal() {
               transition: 'all 0.2s'
             }}
           >
-            Log In
+            Log in
           </button>
           <button
             type="button"
@@ -121,7 +91,7 @@ export default function AuthModal() {
             style={{
               flex: 1,
               padding: '0.45rem',
-              borderRadius: '8px',
+              borderRadius: '4px',
               fontSize: '0.85rem',
               fontWeight: '600',
               background: authModalMode === 'register' ? 'var(--bg-card)' : 'transparent',
@@ -129,7 +99,7 @@ export default function AuthModal() {
               transition: 'all 0.2s'
             }}
           >
-            Sign Up
+            Sign up
           </button>
         </div>
 
@@ -138,10 +108,10 @@ export default function AuthModal() {
           <div style={{
             background: 'rgba(239, 68, 68, 0.15)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
-            borderRadius: '8px',
+            borderRadius: '4px',
             padding: '0.75rem',
             marginBottom: '1rem',
-            color: '#f87171',
+            color: 'var(--accent-rose)',
             fontSize: '0.825rem'
           }}>
             {error}
@@ -215,7 +185,7 @@ export default function AuthModal() {
             style={{ width: '100%', marginTop: '0.5rem', padding: '0.8rem' }}
             disabled={loading}
           >
-            {loading ? 'Authenticating...' : (authModalMode === 'login' ? 'Sign In' : 'Create Account')}
+            {loading ? 'Please wait...' : (authModalMode === 'login' ? 'Log in' : 'Create account')}
             <ArrowRight size={16} />
           </button>
         </form>

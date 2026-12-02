@@ -42,22 +42,36 @@ npm run moderate -- list
 npm run moderate -- approve 12      # or: reject 12
 ```
 
-**The recommender** is a hand-tuned content-based scorer, not a trained model. It keeps the curriculum order fixed
-(chapters, then subtopics) and picks about 2 resources per subtopic by how well they match the sliders.
+**The recommender** is a hand-tuned content-based scorer, not a trained model. There is no usage data yet, so there is
+nothing to train on. It keeps the curriculum order fixed (chapters, then subtopics) and picks about 2 resources per
+subtopic (3 in the "Start Here" chapter) by how well they match the sliders. Each resource is described by its type,
+the words in its title and description, its length and its difficulty. Other rules: difficulty rises along the roadmap,
+a source that was already used often loses a little, and a resource appears at most once.
 Contract between the quiz and the model (`QUIZ_QUESTION.question_id`, slider 1 to 10):
 
 | id | slider | effect |
 |----|--------|--------|
-| 1 | visual (1) to formal proofs (10) | prefers resource types by rigor, mild difficulty match |
-| 2 | hands-on code (1) to pure math (10) | prefers applied or abstract resources |
-| 3 | calculus: skip (1) to deep dive (10) | 1-2 skips the calculus subtopic, 9-10 adds a resource |
-| 4 | statistics: same | same, for the statistics subtopic |
+| 1 | visual (1) to formal proofs (10) | prefers types and wording by rigor (picture-driven vs proof-driven), difficulty match |
+| 2 | hands-on code (1) to pure math (10) | prefers code/applied or abstract resources |
+| 3 | calculus: skip (1) to deep dive (10) | 1-2 skips the calculus subtopic, 9-10 adds a resource, shifts calculus-heavy items |
+| 4 | statistics and ML: same | same, for the statistics and machine learning subtopics |
 | 5 | reading (1) to sandboxes (10) | prefers interactive resource types |
 | 6 | open problems: same | same, for the open-problems subtopic |
 
 If you add or reorder quiz questions, update `QUESTION_KEYS` in `ml/engine/recommender.py`.
-Personalization is limited by content: with about 2 resources per subtopic the model mostly reorders. Add more
-resources (4 to 6 per subtopic, mixed types) and the quiz starts to matter.
+Personalization is limited by content: a subtopic with 2 or 3 resources leaves the model little to choose from. Add more
+resources (4 to 6 per subtopic, mixed types) and the quiz matters more. Once people use the site, the training signal is
+`ROADMAP_ITEM.status` (which items get completed). The weights in `ml/engine/recommender.py` are the numbers to fit.
+Quick check of what different answers produce: `npm test` (section 5 compares a visual, a formal and a coding learner).
+
+**The catalog** lives in `backend/src/config/seedData.js` (chapters, subtopics, resources, and the list of retired
+links). On every start the backend syncs the database with it: new rows are added, repaired links are updated, retired
+links are deleted, and rows that point at the same page are merged. "Same page" is decided by
+`backend/src/config/normalizeUrl.js` (ignores `www.`, `http` vs `https`, trailing slashes, `#fragments`, tracking
+parameters, arXiv `/pdf/` and version suffixes). Resources that came from user submissions are never edited by the sync.
+To add resources: add them to `seedData.js` with a fresh `resource_id`, push to GitHub, and Render redeploys.
+Titles and descriptions of catalog resources are overwritten from `seedData.js` on every start, so change those there,
+not in the Supabase table. Chapter 11 ("Start Here") has `sort_order` 0 so it is shown first.
 
 ## API
 
@@ -91,3 +105,11 @@ Free Supabase projects pause after a week with almost no traffic (resume them fr
 **Vercel** cannot host this whole app (no persistent disk for SQLite, no Python process next to Node). You can put only
 the frontend there and forward `/api` to your backend with a `vercel.json` rewrite
 (`{"rewrites":[{"source":"/api/:path*","destination":"https://YOUR-BACKEND/api/:path*"}]}`).
+
+## Where the catalog came from
+
+85 resources: 48 of the original 60, 32 from the professor's guide (courses, free textbooks, landmark papers), 2 Math Is Fun pages and 3 added to fill gaps left by removed links. Only links that
+were opened and checked are in. Left out on purpose: scholarly APIs and databases, career datasets, software and datasets
+(not learning resources), books without a stable free or publisher link, and the guide's Kitaev link (it points to the
+wrong paper). The guide's Grover and PageRank links were corrected. Twelve older links that were wrong, generic or invented
+were removed, and eight were repaired (see `RETIRED_URLS` and `RENAMED_URLS` in `seedData.js`).

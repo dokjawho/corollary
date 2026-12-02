@@ -1,11 +1,13 @@
 """
 Corollary recommender: content-based roadmap generator.
 
-What it is (honestly): a small hand-tuned scorer, not a trained model. It walks the
-curriculum in its fixed chapter/subtopic order (so prerequisites are always respected)
-and, inside each subtopic, ranks the available resources by how well they match the
-6 quiz sliders. A trained model needs interaction data (who finished what); you can add
-that later from ROADMAP_ITEM.status.
+What it is (honestly): a hand-tuned content-based scorer, not a trained model. There is no
+usage data yet, so there is nothing to train on. It walks the curriculum in its fixed
+chapter/subtopic order (so prerequisites are always respected) and, inside each subtopic,
+ranks the available resources by how well they match the 6 quiz sliders. Each resource is
+described by its type, its title/description keywords, its length and its difficulty.
+Once people use the site, ROADMAP_ITEM.status (todo/completed) is the training signal: the
+weights below are the numbers to fit.
 
 Quiz contract (QUIZ_QUESTION.question_id -> profile feature). Slider is 1..10.
   1 visual_rigor            1 = visual/intuitive      10 = formal proofs
@@ -44,21 +46,28 @@ TYPE_WEIGHT_MAP = {
 DEFAULT_TYPE = {"applied": 0.5, "interactive": 0.3, "rigor": 0.5}
 
 # Word patterns (prefix match on word boundary, so "data" does not match "database").
-CALC_RE = re.compile(r"\b(calculus|jacobian|gradient|derivative|multivariable)")
-STATS_RE = re.compile(r"\b(statistic|covariance|pca|machine learning|data\b|probabilit|regression)")
-HISTORY_RE = re.compile(r"\b(conjecture|history|historical|unsolved|open problem)")
-CODE_RE = re.compile(r"\b(python|numpy|code|coding|implement|algorithm|program|notebook|machine learning)")
-PURE_RE = re.compile(r"\b(proof|theorem|abstract|axiom|lemma|conjecture)")
+CALC_RE = re.compile(r"\b(calculus|jacobian|gradient|derivative|multivariable|differential)")
+STATS_RE = re.compile(r"\b(statistic|covariance|pca|principal component|machine learning|data\b|probabilit|regression|recommender|neural|gaussian)")
+HISTORY_RE = re.compile(r"\b(conjecture|history|historical|unsolved|open problem|landmark|original|classic)")
+CODE_RE = re.compile(r"\b(python|numpy|julia|matlab|jupyter|notebook|code|coding|implement|algorithm|program|computational|numerical|executable)")
+PURE_RE = re.compile(r"\b(proof|theorem|abstract|axiom|lemma|conjecture|rigorous|operator|vector space|formal)")
+VISUAL_RE = re.compile(r"\b(visual|geometric|geometry|intuition|animat|interactive|picture|illustrat|draggable|drag|3d|grid)")
 
 # Subtopics that are optional "enrichment": hidden if the slider is 1-2, extended if 9-10.
 SUBTOPIC_GATES = [
     ("calculus_affinity", re.compile(r"\bcalculus")),
-    ("stats_affinity", re.compile(r"\b(statistic|covariance)")),
+    ("stats_affinity", re.compile(r"\b(statistic|covariance|machine learning)")),
     ("history_open_affinity", re.compile(r"\b(open problem|unsolved|conjecture)")),
+]
+# Subtopics that collect whole courses or books get a bigger pool, so the choice is visible.
+SUBTOPIC_QUOTA = [
+    (re.compile(r"\b(full courses|free textbooks)"), 3),
 ]
 SKIP_BELOW = 0.12      # slider 1 or 2
 DEEP_DIVE_ABOVE = 0.88  # slider 9 or 10
 DIVERSITY_SLACK = 0.10  # prefer a different resource type if it is nearly as good
+SOURCE_PENALTY = 0.07   # per earlier pick from the same source, so one site does not take over
+LONG_ITEM_MINUTES = 300  # a whole course or book rather than one lecture or article
 
 
 def _text(resource: Dict[str, Any]) -> str:
@@ -75,7 +84,8 @@ class RoadmapRecommender:
         pass
 
     # ------------------------------------------------------------------ scoring
-    def compute_resource_affinity(self, resource: Dict[str, Any], user_profile: Dict[str, float]) -> float:
+    def compute_resource_affinity(self, resource: Dict[str, Any], user_profile: Dict[str, float], progress: float = 0.5) -> float:
+        """Higher = better fit. progress is 0 at the start of the roadmap and 1 at the end (gentler items first)."""
         res_type = str(resource.get("type") or "video").lower()
         t = TYPE_WEIGHT_MAP.get(res_type, DEFAULT_TYPE)
         text = _text(resource)
@@ -83,8 +93,15 @@ class RoadmapRecommender:
         pref = lambda key: user_profile.get(key, 0.5)
         score = 1.0
 
-        # Q1 visual vs formal: compare to how rigorous this resource type is.
-        score += 0.30 * _closeness(pref("visual_rigor"), t["rigor"])
+        # Q1 visual vs formal. The type says how rigorous the format usually is; the words in the
+        # title/description say whether this particular item is picture-driven or proof-driven.
+        rigor = t["rigor"]
+        if VISUAL_RE.search(text):
+            rigor -= 0.2
+        if PURE_RE.search(text):
+            rigor += 0.2
+        rigor = max(0.0, min(1.0, rigor))
+        score += 0.30 * _closeness(pref("visual_rigor"), rigor)
 
         # Q2 hands-on code vs pure math. Type gives the base, keywords nudge it.
         pureness = 1.0 - t["applied"]
@@ -96,7 +113,10 @@ class RoadmapRecommender:
         score += 0.25 * _closeness(pref("applied_theory"), pureness)
 
         # Q5 reading vs interactive.
-        score += 0.25 * _closeness(pref("interactive_affinity"), t["interactive"])
+        interactive = t["interactive"]
+        if re.search(r"\b(interactive|drag|explorable|simulat)", text):
+            interactive = min(1.0, interactive + 0.2)
+        score += 0.25 * _closeness(pref("interactive_affinity"), interactive)
 
         # Q3, Q4, Q6: topic emphasis. Above 5 boosts matching resources, below 5 pushes them down.
         if CALC_RE.search(text):
@@ -106,14 +126,24 @@ class RoadmapRecommender:
         if res_type == "unsolved_problem" or HISTORY_RE.search(text):
             score += 0.30 * (pref("history_open_affinity") - 0.5) * 2.0
 
-        # Mild difficulty match: people who like formal/pure material tolerate harder resources.
+        # Difficulty: the level someone wants depends on how formal and abstract they like things,
+        # and rises along the roadmap (an easy start, harder items later).
         try:
             difficulty = int(resource.get("difficulty") or 2)
         except (TypeError, ValueError):
             difficulty = 2
         appetite = 0.6 * pref("visual_rigor") + 0.4 * pref("applied_theory")
-        target = 1 + appetite * 4
-        score -= 0.05 * abs(difficulty - target)
+        target = 1 + (0.6 * appetite + 0.4 * progress) * 4
+        score -= 0.07 * abs(difficulty - target)
+
+        # Long items (a whole course or book) are a commitment. Interactive/hands-on readers
+        # tolerate them less than people who like to sit with a formal text.
+        try:
+            minutes = int(resource.get("minutes") or 15)
+        except (TypeError, ValueError):
+            minutes = 15
+        if minutes >= LONG_ITEM_MINUTES:
+            score += 0.06 * (pref("visual_rigor") - 0.5)
 
         return max(score, 0.01)
 
@@ -151,8 +181,10 @@ class RoadmapRecommender:
         1. Chapters in chapter.sort_order, subtopics in chapter_subtopic.sort_order (fixed prerequisite order).
         2. Optional enrichment subtopics (calculus / statistics / open problems) are skipped when the matching
            slider is 1-2 and get one extra resource when it is 9-10.
-        3. Inside a subtopic, resources are ranked by affinity; a different type is preferred when nearly as good.
+        3. Inside a subtopic, resources are ranked by affinity (see compute_resource_affinity); a different type
+           is preferred when nearly as good, and a source that was already used often loses a little.
         4. A resource appears at most once in the whole roadmap.
+        5. Subtopics that collect whole courses/books (chapter "Start Here") show 3 items instead of 2.
         """
         profile = self.parse_quiz_answers(quiz_answers)
 
@@ -171,12 +203,25 @@ class RoadmapRecommender:
 
         items: List[Dict[str, Any]] = []
         used: set = set()
+        source_counts: Dict[str, int] = {}
         order = 1
 
-        for chapter in sorted(chapters, key=lambda c: (c.get("sort_order", 0), c.get("chapter_id", 0))):
+        # How far along the roadmap a chapter is (0..1), counting only the regular chapters.
+        # A chapter with sort_order 0 is the "start here" block and gets a neutral 0.5.
+        ordered_chapters = sorted(chapters, key=lambda c: (c.get("sort_order", 0), c.get("chapter_id", 0)))
+        regular = [c["chapter_id"] for c in ordered_chapters if c.get("sort_order", 1) > 0]
+
+        for chapter in ordered_chapters:
+            if chapter["chapter_id"] in regular and len(regular) > 1:
+                progress = regular.index(chapter["chapter_id"]) / (len(regular) - 1)
+            else:
+                progress = 0.5
             for sub in chapter_to_subs.get(chapter["chapter_id"], []):
                 name = str(sub.get("name") or "").lower()
                 quota = items_per_subtopic
+                for pattern, size in SUBTOPIC_QUOTA:
+                    if pattern.search(name):
+                        quota = max(quota, size)
                 skip = False
                 for key, pattern in SUBTOPIC_GATES:
                     if pattern.search(name):
@@ -191,21 +236,25 @@ class RoadmapRecommender:
                 for r_id in subtopic_to_res_ids.get(sub["subtopic_id"], []):
                     res = res_by_id.get(r_id)
                     if res and r_id not in used:
-                        scored.append((self.compute_resource_affinity(res, profile), r_id, res))
-                scored.sort(key=lambda x: (-x[0], x[1]))  # best first, ties by id (deterministic)
+                        scored.append((self.compute_resource_affinity(res, profile, progress), r_id, res))
 
                 chosen: List[Dict[str, Any]] = []
                 while scored and len(chosen) < quota:
-                    best = scored[0]
-                    pick = best
+                    # Re-rank each round: a source that was already used a lot loses a little.
+                    ranked = sorted(
+                        ((sc - SOURCE_PENALTY * source_counts.get(str(res.get("source_name") or ""), 0), r_id, res) for sc, r_id, res in scored),
+                        key=lambda x: (-x[0], x[1]),  # best first, ties by id (deterministic)
+                    )
+                    pick = ranked[0]
                     if chosen:
                         seen_types = {str(c.get("type")) for c in chosen}
-                        for cand in scored:
-                            if str(cand[2].get("type")) not in seen_types and best[0] - cand[0] <= DIVERSITY_SLACK:
+                        for cand in ranked:
+                            if str(cand[2].get("type")) not in seen_types and pick[0] - cand[0] <= DIVERSITY_SLACK:
                                 pick = cand
                                 break
-                    scored.remove(pick)
+                    scored = [x for x in scored if x[1] != pick[1]]
                     chosen.append(pick[2])
+                    source_counts[str(pick[2].get("source_name") or "")] = source_counts.get(str(pick[2].get("source_name") or ""), 0) + 1
 
                 for res in chosen:
                     used.add(res["resource_id"])

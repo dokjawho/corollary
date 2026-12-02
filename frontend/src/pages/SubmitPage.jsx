@@ -106,46 +106,30 @@ export default function SubmitPage() {
     <div className="container" style={{ maxWidth: '820px', paddingTop: '2.5rem', paddingBottom: '5rem' }}>
       
       {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.4rem',
-          background: 'rgba(16, 185, 129, 0.1)',
-          border: '1px solid rgba(16, 185, 129, 0.25)',
-          padding: '0.35rem 0.85rem',
-          borderRadius: '9999px',
-          fontSize: '0.78rem',
-          color: '#34d399',
-          marginBottom: '1rem',
-          fontFamily: 'var(--font-mono)'
-        }}>
-          <ShieldCheck size={14} />
-          <span>Automated Domain & Safety Vetting Engine</span>
-        </div>
-        <h1 style={{ fontSize: '2.4rem', fontWeight: '800', letterSpacing: '-0.02em', marginBottom: '0.5rem' }}>
-          Contribute a Mathematical Resource
+      <div style={{ marginBottom: '2.5rem' }}>
+        <h1 style={{ fontSize: '1.6rem', marginBottom: '0.5rem' }}>
+          Submit a resource
         </h1>
-        <p style={{ fontSize: '0.95rem', color: 'var(--text-muted)', lineHeight: '1.6', maxWidth: '620px', margin: '0 auto' }}>
-          Know an intuitive simulation, a mind-bending interactive game, or a seminal paper?
-          Submit it here. Each submission is checked by our verification engine before being linked to the curriculum.
+        <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: '1.6', maxWidth: '620px' }}>
+          Know a good video, simulation, paper or book? Submit it here. Every link is checked
+          automatically, and trusted sites are added straight away. The rest wait for a moderator.
         </p>
       </div>
 
       {/* Guest Warning Card */}
       {!user && (
         <div className="card" style={{
-          background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(15, 23, 42, 0.8) 100%)',
-          borderColor: 'rgba(99, 102, 241, 0.35)',
+          background: 'var(--bg-surface)',
+          borderColor: 'var(--border-light)',
           padding: '1.75rem',
           textAlign: 'center',
           marginBottom: '2rem'
         }}>
-          <h3 style={{ fontSize: '1.15rem', fontWeight: '700', marginBottom: '0.4rem' }}>
-            Account Required for Contributions
+          <h3 style={{ fontSize: '1.15rem', fontWeight: '600', marginBottom: '0.4rem' }}>
+            Log in to submit
           </h3>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', maxWidth: '520px', margin: '0 auto 1.25rem', lineHeight: '1.6' }}>
-            To protect quality and credit contributors properly, you must be signed in with your secure account.
+            You need an account so submissions can be credited and moderated.
           </p>
           <button 
             className="btn btn-primary"
@@ -153,7 +137,7 @@ export default function SubmitPage() {
             style={{ gap: '0.4rem' }}
           >
             <LogIn size={15} />
-            <span>Log In or Create Account</span>
+            <span>log in or sign up</span>
           </button>
         </div>
       )}
@@ -161,26 +145,26 @@ export default function SubmitPage() {
       {/* Result Alert */}
       {result && (
         <div style={{
-          background: result.status === 'approved' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-          border: `1px solid ${result.status === 'approved' ? 'rgba(16, 185, 129, 0.4)' : 'rgba(245, 158, 11, 0.4)'}`,
-          borderRadius: '12px',
+          background: 'transparent',
+          border: `1px solid ${result.status === 'approved' ? 'var(--accent-primary)' : 'var(--accent-amber)'}`,
+          borderRadius: '4px',
           padding: '1.25rem',
           marginBottom: '2rem',
           display: 'flex',
           gap: '1rem',
           alignItems: 'flex-start'
         }}>
-          <CheckCircle size={22} style={{ color: result.status === 'approved' ? '#34d399' : '#fbbf24', flexShrink: 0, marginTop: '2px' }} />
+          <CheckCircle size={22} style={{ color: result.status === 'approved' ? 'var(--accent-primary)' : 'var(--accent-amber)', flexShrink: 0, marginTop: '2px' }} />
           <div>
-            <h4 style={{ fontSize: '1rem', fontWeight: '700', color: result.status === 'approved' ? '#34d399' : '#fbbf24', marginBottom: '0.25rem' }}>
-              {result.status === 'approved' ? 'Resource Approved & Published!' : result.status === 'rejected' ? 'Resource Not Accepted' : 'Resource Queued for Review'}
+            <h4 style={{ fontSize: '1rem', fontWeight: '600', color: result.status === 'approved' ? 'var(--accent-primary)' : 'var(--accent-amber)', marginBottom: '0.25rem' }}>
+              {result.status === 'approved' ? 'Added' : result.status === 'rejected' ? 'Resource Not Accepted' : 'Waiting for review'}
             </h4>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-main)', margin: 0 }}>
               {result.message}
             </p>
             {result.reason && (
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0, marginTop: '0.35rem', fontFamily: 'var(--font-mono)' }}>
-                Vetting Log: {result.reason}
+                Check: {result.reason}
               </p>
             )}
           </div>
@@ -190,12 +174,12 @@ export default function SubmitPage() {
       {/* Error Alert */}
       {error && (
         <div style={{
-          background: 'rgba(239, 68, 68, 0.15)',
-          border: '1px solid rgba(239, 68, 68, 0.3)',
-          borderRadius: '10px',
+          background: 'transparent',
+          border: '1px solid var(--accent-rose)',
+          borderRadius: '4px',
           padding: '1rem',
           marginBottom: '1.5rem',
-          color: '#f87171',
+          color: 'var(--accent-rose)',
           fontSize: '0.85rem'
         }}>
           {error}
@@ -366,7 +350,7 @@ export default function SubmitPage() {
               ) : (
                 <>
                   <PlusCircle size={16} />
-                  <span>Submit Resource to Community</span>
+                  <span>submit</span>
                 </>
               )}
             </button>
@@ -379,8 +363,8 @@ export default function SubmitPage() {
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <div>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: '800', letterSpacing: '-0.02em', margin: 0 }}>
-              Recent Community Contributions
+            <h3 style={{ fontSize: '1.3rem', fontWeight: '600', letterSpacing: '-0.01em', margin: 0 }}>
+              Recent submissions
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
               Live verification status of resources submitted by the community.
@@ -419,10 +403,10 @@ export default function SubmitPage() {
                       fontSize: '0.68rem',
                       fontFamily: 'var(--font-mono)',
                       padding: '0.1rem 0.45rem',
-                      borderRadius: '9999px',
-                      background: sub.status === 'approved' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                      color: sub.status === 'approved' ? '#34d399' : '#fbbf24',
-                      border: `1px solid ${sub.status === 'approved' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`
+                      borderRadius: '3px',
+                      background: 'transparent',
+                      color: sub.status === 'approved' ? 'var(--accent-primary)' : 'var(--accent-amber)',
+                      border: `1px solid ${sub.status === 'approved' ? 'var(--accent-primary)' : 'var(--accent-amber)'}`
                     }}>
                       {sub.status.toUpperCase()}
                     </span>

@@ -12,6 +12,8 @@ INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (7, 1, 'De
 INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (8, 1, 'Eigenvalues, Eigenvectors, and Diagonalization', 8) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (9, 1, 'Symmetric Matrices and Singular Value Decomposition (SVD)', 9) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (10, 1, 'Horizons: Connections to Calculus, Statistics, and Open Problems', 10) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (11, 1, 'Start Here: Full Courses and Textbooks', 0) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER (chapter_id, subject_id, name, sort_order) VALUES (12, 1, 'Applications and Landmark Papers', 11) ON CONFLICT DO NOTHING;
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (1, 'What is a Vector?', 'Geometric arrows vs ordered lists of numbers vs algebraic axioms.') ON CONFLICT DO NOTHING;
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (2, 'Vector Operations & Dot Products', 'Vector addition, scalar multiplication, and geometric meaning of dot product.') ON CONFLICT DO NOTHING;
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (3, 'Linear Combinations & Span', 'Mixing vectors with scalars and understanding the entire space spanned.') ON CONFLICT DO NOTHING;
@@ -40,6 +42,13 @@ INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (25, 'Principal Com
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (26, 'Linear Algebra in Multivariable Calculus', 'The Jacobian matrix as the best local linear approximation of nonlinear surfaces.') ON CONFLICT DO NOTHING;
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (27, 'Linear Algebra in Statistics & Covariance', 'Covariance matrices, multivariate normal distributions, and projections.') ON CONFLICT DO NOTHING;
 INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (28, 'Famous Open Problems & Unsolved Conjectures', 'Matrix multiplication complexity (Strassen, galactic algorithms) and spectral graph conjectures.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (29, 'Full Courses and Lecture Series', 'Complete courses to follow from start to finish. Pick one and use the rest as backup.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (30, 'Free Textbooks', 'Open or free books you can read alongside the topics below.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (31, 'Matrix Analysis & Low-Rank Approximation', 'Classic and modern results on approximating matrices by simpler ones.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (32, 'Machine Learning & Recommender Systems', 'Where matrices and eigenvectors show up in attention, graph networks and recommendations.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (33, 'Graphs, Networks & PageRank', 'Spectral graph theory and ranking with eigenvectors.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (34, 'Convex Optimization & Dynamical Systems', 'Least squares, convex problems and linear systems that evolve over time.') ON CONFLICT DO NOTHING;
+INSERT INTO SUBTOPIC (subtopic_id, name, description) VALUES (35, 'Quantum Computing Basics', 'States as vectors, gates as unitary matrices, and the famous algorithms.') ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (1, 1, 1) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (1, 2, 2) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (2, 3, 1) ON CONFLICT DO NOTHING;
@@ -68,6 +77,13 @@ INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (9, 25
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (10, 26, 1) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (10, 27, 2) ON CONFLICT DO NOTHING;
 INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (10, 28, 3) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (11, 29, 1) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (11, 30, 2) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (12, 31, 1) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (12, 32, 2) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (12, 33, 3) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (12, 34, 4) ON CONFLICT DO NOTHING;
+INSERT INTO CHAPTER_SUBTOPIC (chapter_id, subtopic_id, sort_order) VALUES (12, 35, 5) ON CONFLICT DO NOTHING;
 INSERT INTO QUIZ_QUESTION (question_id, question_text, sort_order) VALUES (1, 'Geometric Intuition vs Symbolic Proofs', 1) ON CONFLICT DO NOTHING;
 INSERT INTO QUIZ_QUESTION (question_id, question_text, sort_order) VALUES (2, 'Applied Code vs Pure Math', 2) ON CONFLICT DO NOTHING;
 INSERT INTO QUIZ_QUESTION (question_id, question_text, sort_order) VALUES (3, 'Connection to Calculus', 3) ON CONFLICT DO NOTHING;

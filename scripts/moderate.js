@@ -10,6 +10,7 @@
 const path = require('path');
 require(require.resolve('dotenv', { paths: [path.resolve(__dirname, '../backend')] })).config({ path: path.resolve(__dirname, '../backend/.env') });
 const db = require('../backend/src/config/db');
+const { normalizeUrl } = require('../backend/src/config/normalizeUrl');
 
 async function main() {
   await db.ready;
@@ -32,12 +33,20 @@ async function main() {
         await c.query("UPDATE RESOURCE_SUBMISSION SET status = 'rejected' WHERE submission_id = $1", [id]);
         return;
       }
-      const res = await c.query(
-        `INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty)
-         VALUES ($1, $2, $3, $4, '', 15, 2) ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url RETURNING resource_id`,
-        [sub.title, sub.url, sub.type, sub.note || '']
-      );
-      const resourceId = res.rows[0].resource_id;
+      // Reuse the row if the page is already in the catalog under another spelling of the link.
+      const wanted = normalizeUrl(sub.url);
+      const existing = (await c.query('SELECT resource_id, url FROM RESOURCE ORDER BY resource_id ASC')).rows.find((r) => normalizeUrl(r.url) === wanted);
+      let resourceId;
+      if (existing) {
+        resourceId = existing.resource_id;
+      } else {
+        const res = await c.query(
+          `INSERT INTO RESOURCE (title, url, type, description, source_name, minutes, difficulty)
+           VALUES ($1, $2, $3, $4, '', 15, 2) RETURNING resource_id`,
+          [sub.title, sub.url, sub.type, sub.note || '']
+        );
+        resourceId = res.rows[0].resource_id;
+      }
       if (sub.subtopic_id) {
         await c.query('INSERT INTO SUBTOPIC_RESOURCE (subtopic_id, resource_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [sub.subtopic_id, resourceId]);
       }
